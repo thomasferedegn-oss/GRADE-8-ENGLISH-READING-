@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AAEB Grade 8 English Interactive Examination</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter for crisp English UI + Noto Sans Ethiopic for clear Amharic text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Ethiopic', 'sans-serif'],
+                        ethiopic: ['Noto Sans Ethiopic', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR                                                    -->
+    <!-- ===================================================================== -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Exam Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+                        AAEB Grade 8 Regional Examination
+                    </h1>
+                    <p class="text-xs text-emerald-300 font-medium">
+                        English Reading Comprehension &amp; Vocabulary (16 Items)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Timer, Student Info Pill, Teacher Dashboard Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Live Countdown Timer (visible during quiz) -->
+                <div id="headerTimerBox" class="hidden items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-300">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="timerDisplay">40:00</span>
+                </div>
+
+                <!-- Active Student Badge -->
+                <div id="headerStudentBadge" class="hidden md:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs text-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="headerStudentText" class="font-medium truncate max-w-[180px]"></span>
+                </div>
+
+                <!-- Teacher Dashboard Toggle Button -->
+                <button
+                    id="teacherDashToggleBtn"
+                    type="button"
+                    onclick="toggleTeacherDashboard()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white transition shadow-sm cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span id="teacherDashToggleText">Teacher Dashboard</span>
+                    <span id="teacherCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-800 text-emerald-100 font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- DEDICATED BRITISH WOMAN NARRATOR CONTROL BAR                          -->
+    <!-- ===================================================================== -->
+    <section id="narratorBar" class="hidden bg-gradient-to-r from-indigo-950 via-slate-900 to-teal-950 text-white border-b border-indigo-800/60 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Narrator Identity & Voice Status -->
+            <div class="flex items-center gap-3">
+                <div class="relative flex items-center justify-center w-9 h-9 rounded-full bg-indigo-500/20 border border-indigo-400/50 shrink-0">
+                    <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span id="narratorPulse" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-white">British Female Narrator</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">en-GB</span>
+                    </div>
+                    <p id="narratorVoiceLabel" class="text-[11px] text-slate-300">Initializing British English voice...</p>
+                </div>
+            </div>
+
+            <!-- Narrator Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    onclick="narratePassage()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                    Read Passage
+                </button>
+                <button
+                    type="button"
+                    onclick="narrateCurrentQuestion()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                    Read Question
+                </button>
+                <button
+                    type="button"
+                    onclick="stopNarration()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white transition cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 5a1 1 0 011-1h8a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V5z" clip-rule="evenodd"/></svg>
+                    Stop
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 cursor-pointer select-none">
+                    <input id="autoReadToggle" type="checkbox" class="rounded text-emerald-500 focus:ring-emerald-400" />
+                    <span>Auto-Read</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION CONTAINER                                            -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: STUDENT IDENTIFICATION / WELCOME SCREEN                   -->
+        <!-- ================================================================= -->
+        <section id="welcomeView" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- Decorative Hero Banner -->
+                <div class="bg-gradient-to-br from-emerald-700 via-teal-700 to-slate-900 px-6 sm:px-10 py-8 text-white relative">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-100 text-xs font-semibold tracking-wide uppercase mb-4">
+                        Addis Ababa City Administration Education Bureau
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                        Grade 8 English Interactive Examination
+                    </h2>
+                    <p class="mt-2 text-emerald-100 text-sm sm:text-base max-w-2xl">
+                        Reading Passage: <span class="font-semibold text-white">Restoring Ethiopia's Forests and Protecting Endemic Wildlife</span>
+                    </p>
+
+                    <!-- Quick Exam Specs -->
+                    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-200">Total Items</p>
+                            <p class="text-lg font-bold text-white">16 Questions</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-200">Time Allowed</p>
+                            <p class="text-lg font-bold text-white">40 Minutes</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-200">Feedback</p>
+                            <p class="text-lg font-bold text-white">Instant &amp; Locked</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-200">Explanations</p>
+                            <p class="text-lg font-bold text-white">EN &amp; አማርኛ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Registration Form & Rules -->
+                <div class="p-6 sm:p-10 space-y-6">
+                    <!-- Important Instructions -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5">
+                        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Important Examination Instructions
+                        </h3>
+                        <ul class="text-xs sm:text-sm text-amber-900/90 space-y-1.5 list-disc list-inside">
+                            <li>All <strong>16 items</strong> cover W/H Comprehension (1–6), True/False (7–11), and Clickable Vocabulary Matching (12–16).</li>
+                            <li><strong>Irreversible Instant Feedback:</strong> Once you select an answer, it is immediately graded, locked, and explained in both <strong>English</strong> and <strong>Amharic (አማርኛ)</strong>.</li>
+                            <li>You may use <strong>Jump Next / Skip</strong> and <strong>Back</strong> to move between items, and listen anytime using the <strong>British Female Narrator</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Student Identification Inputs -->
+                    <form id="studentForm" onsubmit="startQuiz(event)" class="space-y-5" novalidate>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Student Full Name <span class="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    id="studentNameInput"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., Abebe Bikila Kebede"
+                                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm sm:text-base transition"
+                                />
+                            </div>
+                            <div>
+                                <label for="studentIdInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Student ID Number <span class="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    id="studentIdInput"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., AAEB-G8-0421"
+                                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm sm:text-base transition"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Inline Validation Error Message -->
+                        <div id="formErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-medium flex items-center gap-2">
+                            <svg class="w-5 h-5 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="formErrorText">Please enter both your Full Name and ID Number to start.</span>
+                        </div>
+
+                        <!-- Start Button -->
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p class="text-xs text-slate-500">
+                                Teacher notification email: <span class="font-semibold text-slate-700">mesayferedegn2@gmail.com</span>
+                            </p>
+                            <button
+                                type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition cursor-pointer"
+                            >
+                                <span>Start Examination</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: ACTIVE INTERACTIVE QUIZ WORKSPACE                         -->
+        <!-- ================================================================= -->
+        <section id="quizView" class="hidden space-y-5">
+
+            <!-- Question Progress & Navigator Strip -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="progressLabel" class="text-xs sm:text-sm font-bold text-slate-700">Question 1 of 16</span>
+                        <span id="answeredCounterPill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">0 / 16 Answered</span>
+                    </div>
+                    <!-- Mobile Toggle for Reading Passage -->
+                    <button
+                        type="button"
+                        onclick="toggleMobilePassage()"
+                        class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                    >
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        <span id="mobilePassageBtnText">Hide Reading Passage</span>
+                    </button>
+                </div>
+
+                <!-- Visual Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 6.25%;"></div>
+                </div>
+
+                <!-- 16 Interactive Question Jump Pills -->
+                <div id="questionNavigator" class="flex flex-wrap gap-1.5">
+                    <!-- Dynamically populated by JS -->
+                </div>
+            </div>
+
+            <!-- Main Two-Column Responsive Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT COLUMN: READING PASSAGE PANEL -->
+                <aside id="passageColumn" class="lg:col-span-5 bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden lg:sticky lg:top-24">
+                    <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Reading Passage</p>
+                            <h3 class="text-sm font-bold leading-snug">Restoring Ethiopia's Forests &amp; Endemic Wildlife</h3>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="adjustPassageFont(-1)" title="Decrease text size" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">A-</button>
+                            <button type="button" onclick="adjustPassageFont(1)" title="Increase text size" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">A+</button>
+                        </div>
+                    </div>
+
+                    <div id="passageContent" class="p-5 space-y-4 max-h-[65vh] overflow-y-auto text-sm leading-relaxed text-slate-700">
+                        <!-- Paragraph 1 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Paragraph [1]</span>
+                                <button type="button" onclick="narrateSingleParagraph(0)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    Listen
+                                </button>
+                            </div>
+                            <p>
+                                Ethiopia is widely admired for its highlands, fertile valleys, and rich biodiversity. Over the past several decades, however, rapid population growth, expansion of farmlands, and cutting trees for firewood have greatly reduced the country's forest cover. In response to this environmental challenge, the Ethiopian government and local communities launched large-scale tree-planting campaigns across the nation, especially during the rainy season from June to August. Through <span class="underline decoration-2 decoration-emerald-600 font-semibold text-emerald-900 bg-emerald-50 px-1 rounded">afforestation</span>, millions of seedlings are planted each year on bare hills and degraded plains to create new forests and restore the natural beauty of the land.
+                            </p>
+                        </div>
+
+                        <!-- Paragraph 2 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Paragraph [2]</span>
+                                <button type="button" onclick="narrateSingleParagraph(1)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    Listen
+                                </button>
+                            </div>
+                            <p>
+                                Forests play a vital role in supporting both rural livelihoods and urban life. Tree roots hold the soil firmly in place, which prevents severe soil <span class="underline decoration-2 decoration-emerald-600 font-semibold text-emerald-900 bg-emerald-50 px-1 rounded">erosion</span> during heavy highland rains and keeps fertile topsoil on farms. In addition, forests act like giant sponges that absorb rainwater and slowly release it into rivers and underground springs, ensuring a steady supply of clean water throughout the dry season. Without healthy tree cover, farmland quickly loses its productivity, reservoirs fill with mud, and local communities face both droughts and sudden floods.
+                            </p>
+                        </div>
+
+                        <!-- Paragraph 3 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Paragraph [3]</span>
+                                <button type="button" onclick="narrateSingleParagraph(2)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    Listen
+                                </button>
+                            </div>
+                            <p>
+                                Beyond protecting soil and water, Ethiopia's forests and highland ecosystems provide shelter for remarkable wildlife. Because of its varied altitude and climate, the country is home to many <span class="underline decoration-2 decoration-emerald-600 font-semibold text-emerald-900 bg-emerald-50 px-1 rounded">endemic</span> animals, including the Ethiopian wolf, the Walia ibex, and the Gelada baboon. Each of these rare species depends on a healthy <span class="underline decoration-2 decoration-emerald-600 font-semibold text-emerald-900 bg-emerald-50 px-1 rounded">habitat</span> in places such as the Simien Mountains National Park and the Bale Mountains National Park. When forests are cleared or grasslands are overgrazed, wild animals lose their food sources and safe breeding grounds, making their survival increasingly difficult.
+                            </p>
+                        </div>
+
+                        <!-- Paragraph 4 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Paragraph [4]</span>
+                                <button type="button" onclick="narrateSingleParagraph(3)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    Listen
+                                </button>
+                            </div>
+                            <p>
+                                Today, conservation officers, teachers, and Grade 8 students are working together to protect Ethiopia's natural heritage. Because some unique species have become <span class="underline decoration-2 decoration-emerald-600 font-semibold text-emerald-900 bg-emerald-50 px-1 rounded">endangered</span>, environmental clubs in schools organize tree-planting days, awareness programs, and clean-up activities in their neighborhoods. By planting indigenous trees and discouraging illegal hunting, young citizens help rebuild safe ecosystems for wildlife and improve air quality for everyone. If these conservation efforts continue steadily, Ethiopia will preserve its green landscapes and rare animals for future generations to enjoy.
+                            </p>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- RIGHT COLUMN: INTERACTIVE QUESTION CARD -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-8">
+                        <!-- Section Badge & Status Pill -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span id="questionSectionBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                                Section I: W/H Questions
+                            </span>
+                            <span id="questionLockStatus" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                Answer Locked (Irreversible)
+                            </span>
+                        </div>
+
+                        <!-- Matching Prompt Banner (Displayed automatically for Section III Vocabulary Matching Items) -->
+                        <div id="matchingBanner" class="hidden mb-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Vocabulary Matching Task</p>
+                                <p class="text-sm text-slate-700 mt-0.5">Click the matching definition button for the underlined word:</p>
+                            </div>
+                            <span id="matchingTargetWord" class="px-4 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold text-base tracking-wide underline decoration-2 decoration-amber-300 shadow-sm">
+                                afforestation
+                            </span>
+                        </div>
+
+                        <!-- Question Stem -->
+                        <h2 id="questionStem" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6">
+                            <!-- Injected by JS -->
+                        </h2>
+
+                        <!-- Clickable Options Container -->
+                        <div id="optionsContainer" class="space-y-3">
+                            <!-- Option Buttons Injected by JS -->
+                        </div>
+
+                        <!-- Instant Feedback & Bilingual Explanation Panel (Revealed Immediately After Selection) -->
+                        <div id="feedbackPanel" class="hidden mt-6 rounded-2xl border p-5 space-y-4 transition-all">
+                            <!-- Verdict Header -->
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div id="feedbackVerdict" class="flex items-center gap-2 font-bold text-base">
+                                    <!-- Injected by JS -->
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="narrateCurrentExplanation()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 border border-slate-200 shadow-sm cursor-pointer"
+                                >
+                                    <svg class="w-3.5 h-3.5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    Listen to Explanation
+                                </button>
+                            </div>
+
+                            <!-- English Explanation -->
+                            <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80">
+                                <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">English Explanation</p>
+                                <p id="explanationEn" class="text-sm text-slate-700 leading-relaxed"></p>
+                            </div>
+
+                            <!-- Amharic Explanation -->
+                            <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80 font-ethiopic">
+                                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">የአማርኛ ማብራሪያ (Amharic Explanation)</p>
+                                <p id="explanationAm" class="text-sm text-slate-800 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons Footer -->
+                        <div class="mt-8 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <!-- Back Button -->
+                            <button
+                                id="backBtn"
+                                type="button"
+                                onclick="goBack()"
+                                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 transition cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                                Back
+                            </button>
+
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <!-- Jump Next / Skip Button -->
+                                <button
+                                    id="nextSkipBtn"
+                                    type="button"
+                                    onclick="jumpNextOrSkip()"
+                                    class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer"
+                                >
+                                    <span id="nextSkipBtnLabel">Skip / Jump Next</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+
+                                <!-- Submit Quiz Button -->
+                                <button
+                                    id="submitQuizBtn"
+                                    type="button"
+                                    onclick="requestSubmitQuiz()"
+                                    class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 transition cursor-pointer"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    Submit Exam
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: AUTO-GRADED RESULTS & EMAIL SUBMISSION SCREEN             -->
+        <!-- ================================================================= -->
+        <section id="resultsView" class="hidden max-w-5xl mx-auto space-y-6">
+            <!-- Score Summary Card -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-br from-slate-900 via-emerald-900 to-teal-900 px-6 sm:px-10 py-8 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-3">
+                                Official Auto-Graded Result
+                            </span>
+                            <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold"></h2>
+                            <p id="resultStudentSub" class="text-sm text-emerald-200 mt-1"></p>
+                            <p id="resultPerformanceMsg" class="mt-3 text-sm sm:text-base font-medium text-white/95 max-w-xl"></p>
+                        </div>
+
+                        <!-- Circular Score Highlight -->
+                        <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 shrink-0">
+                            <div class="text-center">
+                                <p class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Final Score</p>
+                                <p id="resultScoreFraction" class="text-4xl font-extrabold text-white mt-0.5">0 / 16</p>
+                            </div>
+                            <div class="h-12 w-px bg-white/20"></div>
+                            <div class="text-center">
+                                <p class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Percentage</p>
+                                <p id="resultScorePercent" class="text-4xl font-extrabold text-emerald-300 mt-0.5">0%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Breakdown Grid -->
+                    <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                            <p class="text-xs text-emerald-200 font-semibold">Section I: W/H Questions</p>
+                            <p id="sec1Score" class="text-xl font-bold text-white mt-1">0 / 6</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                            <p class="text-xs text-emerald-200 font-semibold">Section II: True / False</p>
+                            <p id="sec2Score" class="text-xl font-bold text-white mt-1">0 / 5</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                            <p class="text-xs text-emerald-200 font-semibold">Section III: Vocabulary Matching</p>
+                            <p id="sec3Score" class="text-xl font-bold text-white mt-1">0 / 5</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email & Action Controls -->
+                <div class="p-6 sm:p-8 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Send Your Official Score to the Teacher</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Recipient: <span class="font-semibold text-slate-700">mesayferedegn2@gmail.com</span></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Direct Mailto Button -->
+                        <button
+                            type="button"
+                            onclick="sendScoreViaEmail()"
+                            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            Email Score to Teacher
+                        </button>
+
+                        <!-- Copy Report Fallback Button -->
+                        <button
+                            type="button"
+                            onclick="copyScoreReport()"
+                            class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            Copy Report
+                        </button>
+
+                        <!-- New Examinee Button -->
+                        <button
+                            type="button"
+                            onclick="resetForNewStudent()"
+                            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+                        >
+                            New Examinee
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Detailed Question-by-Question Review (English + Amharic) -->
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 sm:p-8">
+                <h3 class="text-lg font-extrabold text-slate-900 mb-1">Detailed Answer Review (English &amp; አማርኛ)</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mb-6">Review every question, your response, the correct answer, and full bilingual explanations.</p>
+                <div id="detailedReviewList" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: TEACHER NOTIFICATION / RESULTS SUMMARY DASHBOARD          -->
+        <!-- ================================================================= -->
+        <section id="teacherDashboardView" class="hidden max-w-6xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white px-6 sm:px-8 py-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Examiner Portal</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Teacher Results &amp; Notification Dashboard</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Monitor examinee scores, section mastery, and send or export official reports for <span class="text-emerald-300 font-semibold">mesayferedegn2@gmail.com</span>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            onclick="copyTeacherCsvReport()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition cursor-pointer"
+                        >
+                            Copy CSV Summary
+                        </button>
+                        <button
+                            type="button"
+                            onclick="toggleTeacherDashboard()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+                        >
+                            Return to Exam
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Teacher KPI Cards -->
+                <div class="p-6 sm:p-8 bg-slate-50 border-b border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Total Examinees</p>
+                        <p id="kpiTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Class Average</p>
+                        <p id="kpiAvgScore" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0%</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Highest Score</p>
+                        <p id="kpiHighScore" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0 / 16</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Pass Rate (&ge;50%)</p>
+                        <p id="kpiPassRate" class="text-2xl sm:text-3xl font-extrabold text-teal-600 mt-1">0%</p>
+                    </div>
+                </div>
+
+                <!-- Student Results Table -->
+                <div class="p-6 sm:p-8">
+                    <div id="teacherEmptyState" class="text-center py-12 px-4">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800">No Submissions Yet</h3>
+                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                            Once a student completes and submits the examination, their full details, section breakdown, and email notification options will appear here immediately.
+                        </p>
+                    </div>
+
+                    <div id="teacherTableWrapper" class="hidden overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                                    <th class="py-3 px-4 rounded-tl-xl">#</th>
+                                    <th class="py-3 px-4">Student Name</th>
+                                    <th class="py-3 px-4">ID Number</th>
+                                    <th class="py-3 px-4">Score</th>
+                                    <th class="py-3 px-4">Sections (W/H · T/F · Voc)</th>
+                                    <th class="py-3 px-4">Time Used</th>
+                                    <th class="py-3 px-4">Submitted At</th>
+                                    <th class="py-3 px-4 rounded-tr-xl text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows dynamically added by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOM CONFIRMATION MODAL (REPLACES BROWSER confirm() / alert())      -->
+    <!-- ===================================================================== -->
+    <div id="submitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-6 sm:p-7 space-y-5">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Submit Examination?</h3>
+                    <p id="submitModalMessage" class="text-sm text-slate-600 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button
+                    type="button"
+                    onclick="closeSubmitModal()"
+                    class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                >
+                    Review Questions
+                </button>
+                <button
+                    type="button"
+                    onclick="finalizeQuizSubmission()"
+                    class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm cursor-pointer"
+                >
+                    Yes, Submit Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION BANNER                                             -->
+    <!-- ===================================================================== -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 max-w-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Addis Ababa City Administration Education Bureau — Grade 8 Regional English Examination</p>
+            <p>Interactive Learning &amp; Assessment System</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT                                                -->
+    <!-- ===================================================================== -->
+    <script>
+        /* =====================================================================
+         * 1. COMPLETE DATA BANK: PASSAGE + ALL 16 QUESTIONS + EN/AM EXPLANATIONS
+         * ===================================================================== */
+        const TEACHER_EMAIL = "mesayferedegn2@gmail.com";
+
+        const PASSAGE_PARAGRAPHS = [
+            "Paragraph 1. Ethiopia is widely admired for its highlands, fertile valleys, and rich biodiversity. Over the past several decades, however, rapid population growth, expansion of farmlands, and cutting trees for firewood have greatly reduced the country's forest cover. In response to this environmental challenge, the Ethiopian government and local communities launched large-scale tree-planting campaigns across the nation, especially during the rainy season from June to August. Through afforestation, millions of seedlings are planted each year on bare hills and degraded plains to create new forests and restore the natural beauty of the land.",
+            "Paragraph 2. Forests play a vital role in supporting both rural livelihoods and urban life. Tree roots hold the soil firmly in place, which prevents severe soil erosion during heavy highland rains and keeps fertile topsoil on farms. In addition, forests act like giant sponges that absorb rainwater and slowly release it into rivers and underground springs, ensuring a steady supply of clean water throughout the dry season. Without healthy tree cover, farmland quickly loses its productivity, reservoirs fill with mud, and local communities face both droughts and sudden floods.",
+            "Paragraph 3. Beyond protecting soil and water, Ethiopia's forests and highland ecosystems provide shelter for remarkable wildlife. Because of its varied altitude and climate, the country is home to many endemic animals, including the Ethiopian wolf, the Walia ibex, and the Gelada baboon. Each of these rare species depends on a healthy habitat in places such as the Simien Mountains National Park and the Bale Mountains National Park. When forests are cleared or grasslands are overgrazed, wild animals lose their food sources and safe breeding grounds, making their survival increasingly difficult.",
+            "Paragraph 4. Today, conservation officers, teachers, and Grade 8 students are working together to protect Ethiopia's natural heritage. Because some unique species have become endangered, environmental clubs in schools organize tree-planting days, awareness programs, and clean-up activities in their neighborhoods. By planting indigenous trees and discouraging illegal hunting, young citizens help rebuild safe ecosystems for wildlife and improve air quality for everyone. If these conservation efforts continue steadily, Ethiopia will preserve its green landscapes and rare animals for future generations to enjoy."
+        ];
+
+        const QUIZ_QUESTIONS = [
+            // ---------------- SECTION I: W/H QUESTIONS (Items 1–6) ----------------
+            {
+                id: 1,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "1. Why has Ethiopia's forest cover greatly decreased over the past several decades?",
+                options: {
+                    A: "Because of frequent earthquakes and volcanic eruptions",
+                    B: "Because of population growth, farmland expansion, and cutting trees for firewood",
+                    C: "Because trees cannot grow well in the Ethiopian highlands",
+                    D: "Because local communities refused to plant seedlings during the rainy season"
+                },
+                correct: "B",
+                explanationEn: "Paragraph 1 explicitly states that rapid population growth, expansion of farmlands, and cutting trees for firewood have greatly reduced Ethiopia's forest cover over the past several decades.",
+                explanationAm: "አንቀጽ 1 በግልጽ እንደሚገልጸው፣ ባለፉት በርካታ አስርት ዓመታት የኢትዮጵያ የደን ሽፋን በከፍተኛ ሁኔታ የቀነሰው በፈጣን የሕዝብ ቁጥር ዕድገት፣ በእርሻ መሬት መስፋፋት እና ለማገዶ ዛፎችን በመቁረጥ ምክንያት ነው። ስለዚህ ትክክለኛው መልስ 'B' ነው።"
+            },
+            {
+                id: 2,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "2. When are large-scale tree-planting campaigns especially carried out across Ethiopia?",
+                options: {
+                    A: "During the dry harvest months from December to February",
+                    B: "During the hot spring months from March to May",
+                    C: "During the autumn months from September to November",
+                    D: "During the rainy season from June to August"
+                },
+                correct: "D",
+                explanationEn: "According to Paragraph 1, the Ethiopian government and local communities launched large-scale tree-planting campaigns across the nation, especially during the rainy season from June to August.",
+                explanationAm: "በአንቀጽ 1 መሠረት፣ የኢትዮጵያ መንግሥትና የአካባቢው ማኅበረሰቦች ሰፊ የችግኝ ተከላ ዘመቻዎችን የሚያካሂዱት በተለይ ከሰኔ እስከ ነሐሴ (June to August) ባለው የክረምት ዝናብ ወቅት ነው። ስለዚህ ትክክለኛው መልስ 'D' ነው።"
+            },
+            {
+                id: 3,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "3. How do tree roots help protect farmlands during heavy highland rains?",
+                options: {
+                    A: "By holding the soil firmly in place and keeping fertile topsoil on farms",
+                    B: "By blocking all rainwater from reaching underground springs",
+                    C: "By turning dry plains into deep reservoirs",
+                    D: "By increasing the speed of water flowing down the hills"
+                },
+                correct: "A",
+                explanationEn: "Paragraph 2 explains that tree roots hold the soil firmly in place, preventing severe soil erosion during heavy highland rains and keeping fertile topsoil on farms.",
+                explanationAm: "አንቀጽ 2 እንደሚያብራራው፣ የዛፍ ሥሮች አፈሩን አጥብቀው በመያዝ በከባድ የደጋ ዝናብ ጊዜ የአፈር መሸርሸርን ይከላከላሉ እንዲሁም ለም የሆነው የላይኛው አፈር በእርሻ መሬቶች ላይ እንዲቆይ ያደርጋሉ። ስለዚህ ትክክለኛው መልስ 'A' ነው።"
+            },
+            {
+                id: 4,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "4. Where do rare species such as the Walia ibex and the Ethiopian wolf find their natural homes?",
+                options: {
+                    A: "In crowded urban neighborhoods and industrial zones",
+                    B: "In lowland desert valleys with no rainfall",
+                    C: "In protected highland areas like the Simien and Bale Mountains National Parks",
+                    D: "Only in small community gardens near schools"
+                },
+                correct: "C",
+                explanationEn: "Paragraph 3 states that rare endemic species such as the Ethiopian wolf, Walia ibex, and Gelada baboon depend on healthy habitats in protected areas like the Simien Mountains National Park and the Bale Mountains National Park.",
+                explanationAm: "አንቀጽ 3 እንደሚገልጸው፣ እንደ ቀይ ቀበሮ (Ethiopian wolf) እና ዋልያ (Walia ibex) ያሉ ብርቅዬ እንስሳት ተፈጥሯዊ መኖሪያቸውን የሚያገኙት እንደ ሰሜን ተራሮች እና ባሌ ተራሮች ብሔራዊ ፓርኮች ባሉ የተጠበቁ የደጋ አካባቢዎች ነው። ስለዚህ ትክክለኛው መልስ 'C' ነው።"
+            },
+            {
+                id: 5,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "5. Who works together to protect Ethiopia's natural heritage according to Paragraph 4?",
+                options: {
+                    A: "Only international tourists visiting national parks",
+                    B: "Conservation officers, teachers, and Grade 8 students",
+                    C: "Factory owners and commercial woodcutters",
+                    D: "Only farmers living in lowland areas"
+                },
+                correct: "B",
+                explanationEn: "The opening sentence of Paragraph 4 directly mentions that conservation officers, teachers, and Grade 8 students are working together today to protect Ethiopia's natural heritage.",
+                explanationAm: "የአንቀጽ 4 የመጀመሪያ ዓረፍተ ነገር በቀጥታ እንደሚናገረው፣ የኢትዮጵያን የተፈጥሮ ቅርስ ለመጠበቅ በጋራ እየሠሩ ያሉት የተፈጥሮ ጥበቃ ባለሙያዎች፣ መምህራን እና የ8ኛ ክፍል ተማሪዎች ናቸው። ስለዚህ ትክክለኛው መልስ 'B' ነው።"
+            },
+            {
+                id: 6,
+                section: "Section I: W/H Questions",
+                sectionKey: "wh",
+                type: "mcq",
+                stem: "6. What do school environmental clubs organize to support conservation?",
+                options: {
+                    A: "Tree-planting days, awareness programs, and neighborhood clean-up activities",
+                    B: "Hunting competitions and firewood collection trips",
+                    C: "Farmland expansion projects inside national parks",
+                    D: "Long-distance sports tournaments during the dry season"
+                },
+                correct: "A",
+                explanationEn: "Paragraph 4 notes that environmental clubs in schools organize tree-planting days, awareness programs, and clean-up activities in their neighborhoods to support conservation.",
+                explanationAm: "አንቀጽ 4 እንደሚገልጸው፣ በትምህርት ቤቶች የሚገኙ የአካባቢ ጥበቃ ክበባት የተፈጥሮ ጥበቃን ለመደገፍ የችግኝ ተከላ ቀናትን፣ የግንዛቤ ማስጨበጫ ፕሮግራሞችን እና የአካባቢ ጽዳት ሥራዎችን ያዘጋጃሉ። ስለዚህ ትክክለኛው መልስ 'A' ነው።"
+            },
+
+            // ---------------- SECTION II: TRUE / FALSE ITEMS (Items 7–11) ----------------
+            {
+                id: 7,
+                section: "Section II: True / False",
+                sectionKey: "tf",
+                type: "mcq",
+                stem: "7. Which of the following statements is TRUE according to Paragraph 1?",
+                options: {
+                    A: "Ethiopia's forest cover has increased naturally without human effort over recent decades.",
+                    B: "Tree-planting campaigns are carried out only by the government without community involvement.",
+                    C: "Millions of seedlings are planted each year on bare hills and degraded plains.",
+                    D: "Ethiopia has very little biodiversity because of its highland landscape."
+                },
+                correct: "C",
+                explanationEn: "Paragraph 1 confirms that through afforestation, millions of seedlings are planted each year on bare hills and degraded plains. Options A, B, and D directly contradict the passage.",
+                explanationAm: "በአንቀጽ 1 መሠረት፣ በየዓመቱ በሚሊዮኖች የሚቆጠሩ ችግኞች በተራቆቱ ኮረብታዎችና ሜዳዎች ላይ ይተከላሉ። ሌሎቹ ምርጫዎች (A, B, D) ከምንባቡ ሐሳብ ጋር ይቃረናሉ። ስለዚህ እውነት የሆነው መልስ 'C' ነው።"
+            },
+            {
+                id: 8,
+                section: "Section II: True / False",
+                sectionKey: "tf",
+                type: "mcq",
+                stem: "8. Which of the following statements is FALSE according to Paragraph 2?",
+                options: {
+                    A: "Forests absorb rainwater and slowly release it into rivers and underground springs.",
+                    B: "Healthy tree cover helps maintain a steady supply of clean water in the dry season.",
+                    C: "Without tree cover, reservoirs can fill with mud and farmland loses productivity.",
+                    D: "Forests are useful only to rural farmers and have no benefit for people in cities."
+                },
+                correct: "D",
+                explanationEn: "Paragraph 2 clearly states that forests play a vital role in supporting BOTH rural livelihoods AND urban life. Therefore, claiming forests have no benefit for people in cities (Option D) is FALSE.",
+                explanationAm: "አንቀጽ 2 ደኖች ለገጠሩ ኑሮ ብቻ ሳይሆን ለከተማው ሕይወትም ወሳኝ ሚና እንደሚጫወቱ ይገልጻል። ስለዚህ 'ደኖች ለከተማ ነዋሪዎች ምንም ጥቅም የላቸውም' የሚለው ምርጫ 'D' ሐሰት (FALSE) ነው።"
+            },
+            {
+                id: 9,
+                section: "Section II: True / False",
+                sectionKey: "tf",
+                type: "mcq",
+                stem: "9. Which of the following statements is TRUE according to Paragraph 3?",
+                options: {
+                    A: "Clearing forests and overgrazing grasslands make survival harder for wild animals.",
+                    B: "The Gelada baboon and Ethiopian wolf are found naturally on every continent.",
+                    C: "Ethiopia's climate and altitude are uniform across the entire country.",
+                    D: "Wild animals easily find new breeding grounds when their forests are destroyed."
+                },
+                correct: "A",
+                explanationEn: "Paragraph 3 states that when forests are cleared or grasslands are overgrazed, wild animals lose their food sources and safe breeding grounds, making their survival increasingly difficult.",
+                explanationAm: "አንቀጽ 3 እንደሚያስረዳው፣ ደኖች ሲጨፈጨፉ ወይም የግጦሽ መሬቶች ከመጠን በላይ ሲጋጡ የዱር እንስሳት ምግባቸውንና መራቢያ ቦታቸውን ስለሚያጡ በሕይወት መቆየታቸው አስቸጋሪ ይሆናል። ስለዚህ እውነት የሆነው መልስ 'A' ነው።"
+            },
+            {
+                id: 10,
+                section: "Section II: True / False",
+                sectionKey: "tf",
+                type: "mcq",
+                stem: "10. Which of the following statements is FALSE according to Paragraph 4?",
+                options: {
+                    A: "Young citizens can help improve air quality by planting indigenous trees.",
+                    B: "Environmental clubs encourage illegal hunting to control wildlife populations.",
+                    C: "Continuous conservation efforts will help preserve Ethiopia's rare animals for future generations.",
+                    D: "Teachers and Grade 8 students take part in protecting Ethiopia's natural heritage."
+                },
+                correct: "B",
+                explanationEn: "Paragraph 4 states that young citizens help wildlife by DISCOURAGING illegal hunting, not encouraging it. Therefore, Option B is FALSE.",
+                explanationAm: "በአንቀጽ 4 መሠረት ወጣቶችና የአካባቢ ጥበቃ ክበባት ሕገ-ወጥ አደንን ይከላከላሉ (ያወግዛሉ) እንጂ አያበረታቱም። ስለዚህ 'ሕገ-ወጥ አደንን ያበረታታሉ' የሚለው ምርጫ 'B' ሐሰት (FALSE) ነው።"
+            },
+            {
+                id: 11,
+                section: "Section II: True / False",
+                sectionKey: "tf",
+                type: "mcq",
+                stem: "11. Which of the following statements is TRUE according to the passage as a whole?",
+                options: {
+                    A: "Soil erosion increases farmland fertility during heavy rains.",
+                    B: "Tree planting has no connection to the survival of endemic animals.",
+                    C: "Protecting forests is the sole responsibility of wildlife officers in national parks.",
+                    D: "Restoring forests benefits soil, water resources, wildlife, and future generations."
+                },
+                correct: "D",
+                explanationEn: "Across all four paragraphs, the passage demonstrates that restoring forests prevents soil erosion, protects water resources, provides wildlife habitats, and preserves Ethiopia's heritage for future generations.",
+                explanationAm: "ምንባቡ በአጠቃላይ በአራቱም አንቀጾች ውስጥ እንደሚያሳየው፣ ደኖችን መልሶ ማልማት አፈርን፣ የውኃ ሀብትን፣ የዱር እንስሳትን እና የመጪውን ትውልድ ቅርስ በእጅጉ ይጠቅማል። ስለዚህ ትክክለኛው መልስ 'D' ነው።"
+            },
+
+            // ---------------- SECTION III: VOCABULARY MATCHING (Items 12–16) ----------------
+            {
+                id: 12,
+                section: "Section III: Vocabulary Matching",
+                sectionKey: "vocab",
+                type: "matching",
+                targetWord: "afforestation",
+                stem: "12. In Paragraph 1, the underlined word afforestation means _______.",
+                options: {
+                    A: "cutting down all the trees in a dense forest for timber",
+                    B: "burning dry grasslands before the farming season begins",
+                    C: "planting trees in an area where there were no trees before",
+                    D: "harvesting wild fruits and medicinal plants from a forest"
+                },
+                correct: "C",
+                explanationEn: "In Grade 8 English (Unit 6: Afforestation) and Paragraph 1, 'afforestation' refers to planting seedlings/trees on bare hills and degraded plains where there were no forests before to create new forest cover.",
+                explanationAm: "በ8ኛ ክፍል እንግሊዝኛ መጽሐፍ (ምዕራፍ 6) እና በአንቀጽ 1 ዐውድ መሠረት፣ 'afforestation' (ደን መትከል / ዳግም ደን ማልማት) ማለት ቀደም ሲል ዛፍ ባልነበረበት ወይም በተራቆተ መሬት ላይ አዲስ ዛፎችን መትከል ማለት ነው። ስለዚህ ትክክለኛው መልስ 'C' ነው።"
+            },
+            {
+                id: 13,
+                section: "Section III: Vocabulary Matching",
+                sectionKey: "vocab",
+                type: "matching",
+                targetWord: "erosion",
+                stem: "13. In Paragraph 2, the underlined word erosion means _______.",
+                options: {
+                    A: "the gradual wearing away of topsoil by wind or water",
+                    B: "the natural growth of thick grass on highland plateaus",
+                    C: "the storage of clean drinking water in underground springs",
+                    D: "the mixing of chemical fertilizers into farm soil"
+                },
+                correct: "A",
+                explanationEn: "In Paragraph 2, tree roots hold soil firmly to prevent 'erosion' during heavy rains—meaning the gradual washing or wearing away of fertile topsoil by water or wind.",
+                explanationAm: "በአንቀጽ 2 መሠረት 'erosion' (የአፈር መሸርሸር) ማለት ለም የሆነው የላይኛው የአፈር ክፍል በዝናብ ውኃ ወይም በነፋስ ቀስ በቀስ ተጠርጎ መወሰድ ማለት ነው። ስለዚህ ትክክለኛው መልስ 'A' ነው።"
+            },
+            {
+                id: 14,
+                section: "Section III: Vocabulary Matching",
+                sectionKey: "vocab",
+                type: "matching",
+                targetWord: "endemic",
+                stem: "14. In Paragraph 3, the underlined word endemic means _______.",
+                options: {
+                    A: "kept and raised on a farm for milk and meat",
+                    B: "able to travel across oceans to different continents",
+                    C: "commonly found in almost every country in the world",
+                    D: "native to and found only in a particular place or region"
+                },
+                correct: "D",
+                explanationEn: "In Grade 8 English (Unit 4: Endemic Animals in Ethiopia) and Paragraph 3, 'endemic' describes species like the Walia ibex and Ethiopian wolf that are native to and found exclusively in a specific country or region.",
+                explanationAm: "በ8ኛ ክፍል እንግሊዝኛ መጽሐፍ (ምዕራፍ 4) እና በአንቀጽ 3 መሠረት 'endemic' (ብርቅዬ / በአንድ አካባቢ ብቻ የሚገኝ) ማለት በተወሰነ አገር ወይም ክልል ውስጥ ብቻ በተፈጥሮ የሚገኝ ዝርያ ማለት ነው። ስለዚህ ትክክለኛው መልስ 'D' ነው።"
+            },
+            {
+                id: 15,
+                section: "Section III: Vocabulary Matching",
+                sectionKey: "vocab",
+                type: "matching",
+                targetWord: "habitat",
+                stem: "15. In Paragraph 3, the underlined word habitat means _______.",
+                options: {
+                    A: "a fence built around a farm to keep animals out",
+                    B: "the natural home or environment where an animal or plant lives",
+                    C: "a seasonal journey made by birds in search of warmer weather",
+                    D: "a scientific list of all mammals living in Africa"
+                },
+                correct: "B",
+                explanationEn: "In Paragraph 3, rare species depend on a healthy 'habitat' in national parks—meaning the natural home or environment that provides food, shelter, and breeding grounds for an organism.",
+                explanationAm: "በአንቀጽ 3 መሠረት 'habitat' (መኖሪያ አካባቢ) ማለት አንድ እንስሳ ወይም ተክል ምግብ፣ መጠለያና መራቢያ የሚያገኝበት ተፈጥሯዊ መኖሪያ ሥፍራ ማለት ነው። ስለዚህ ትክክለኛው መልስ 'B' ነው።"
+            },
+            {
+                id: 16,
+                section: "Section III: Vocabulary Matching",
+                sectionKey: "vocab",
+                type: "matching",
+                targetWord: "endangered",
+                stem: "16. In Paragraph 4, the underlined word endangered means _______.",
+                options: {
+                    A: "increasing rapidly in number across all regions",
+                    B: "completely safe from any environmental harm",
+                    C: "at serious risk of disappearing or becoming extinct",
+                    D: "trained to live peacefully alongside humans in cities"
+                },
+                correct: "C",
+                explanationEn: "In Grade 8 English (Unit 4) and Paragraph 4, 'endangered' means a species is at serious risk of disappearing completely (becoming extinct) unless protected through conservation.",
+                explanationAm: "በአንቀጽ 4 መሠረት 'endangered' (ለመጥፋት የተቃረበ / አደጋ ላይ ያለ) ማለት ጥበቃ ካልተደረገለት ከምድር ገጽ የመጥፋት ከፍተኛ አደጋ የተጋረጠበት ዝርያ ማለት ነው። ስለዚህ ትክክለኛው መልስ 'C' ነው።"
+            }
+        ];
+
+        /* =====================================================================
+         * 2. APPLICATION STATE (IN-MEMORY)
+         * ===================================================================== */
+        let studentInfo = { name: "", id: "" };
+        let currentIndex = 0;
+        let userAnswers = {};      // { questionId: "A" | "B" | "C" | "D" } — irreversible once set
+        let skippedQuestions = new Set();
+        let examSubmitted = false;
+        let timerInterval = null;
+        let totalSecondsAllowed = 40 * 60;
+        let remainingSeconds = totalSecondsAllowed;
+        let passageFontSizeLevel = 1; // 0: text-xs, 1: text-sm, 2: text-base, 3: text-lg
+        let mobilePassageVisible = true;
+        let teacherRecords = [];   // Stores completed student attempts for Teacher Dashboard
+        let previousViewBeforeTeacher = "welcomeView";
+        let isTeacherViewOpen = false;
+
+        /* =====================================================================
+         * 3. DEDICATED BRITISH WOMAN NARRATOR (WEB SPEECH API)
+         * ===================================================================== */
+        let selectedBritishFemaleVoice = null;
+
+        function loadBritishFemaleVoice() {
+            if (!('speechSynthesis' in window)) {
+                document.getElementById("narratorVoiceLabel").textContent = "Speech narration is not supported in this browser.";
+                return;
+            }
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            // Preferred British English female voice names across Chrome, Edge, Safari, macOS, Windows
+            const preferredNames = [
+                "google uk english female",
+                "libby",
+                "sonia",
+                "martha",
+                "serena",
+                "kate",
+                "hazel",
+                "susan",
+                "stephanie",
+                "fiona",
+                "abbie",
+                "bella",
+                "maisie",
+                "olivia",
+                "victoria"
+            ];
+
+            // Step 1: Exact match for British English (en-GB) + preferred female name
+            let match = voices.find(v =>
+                v.lang && v.lang.toLowerCase().includes("en-gb") &&
+                preferredNames.some(name => v.name.toLowerCase().includes(name))
+            );
+
+            // Step 2: Any en-GB voice that mentions "female"
+            if (!match) {
+                match = voices.find(v =>
+                    v.lang && v.lang.toLowerCase().includes("en-gb") &&
+                    v.name.toLowerCase().includes("female")
+                );
+            }
+
+            // Step 3: Any en-GB voice not explicitly labeled "male"
+            if (!match) {
+                match = voices.find(v =>
+                    v.lang && v.lang.toLowerCase().includes("en-gb") &&
+                    !v.name.toLowerCase().includes("male") &&
+                    !v.name.toLowerCase().includes("daniel") &&
+                    !v.name.toLowerCase().includes("george") &&
+                    !v.name.toLowerCase().includes("ryan") &&
+                    !v.name.toLowerCase().includes("arthur")
+                );
+            }
+
+            // Step 4: Fallback to any en-GB voice or English female voice
+            if (!match) {
+                match = voices.find(v => v.lang && v.lang.toLowerCase().includes("en-gb")) ||
+                        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+            }
+
+            selectedBritishFemaleVoice = match || null;
+
+            const labelEl = document.getElementById("narratorVoiceLabel");
+            if (selectedBritishFemaleVoice) {
+                labelEl.textContent = `Active Voice: ${selectedBritishFemaleVoice.name} (${selectedBritishFemaleVoice.lang})`;
+            } else {
+                labelEl.textContent = "Active Voice: Default British English (en-GB)";
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadBritishFemaleVoice();
+            window.speechSynthesis.onvoiceschanged = loadBritishFemaleVoice;
+        }
+
+        function speakBritishFemale(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Text-to-Speech is unavailable in this browser.");
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "en-GB";
+                if (selectedBritishFemaleVoice) {
+                    utterance.voice = selectedBritishFemaleVoice;
+                }
+                // Warm, clear British woman cadence
+                utterance.rate = 0.94;
+                utterance.pitch = 1.08;
+
+                const pulse = document.getElementById("narratorPulse");
+                utterance.onstart = () => {
+                    if (pulse) pulse.classList.remove("hidden");
+                };
+                utterance.onend = () => {
+                    if (pulse) pulse.classList.add("hidden");
+                };
+                utterance.onerror = () => {
+                    if (pulse) pulse.classList.add("hidden");
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                showToast("Could not start audio narration.");
+            }
+        }
+
+        function stopNarration() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const pulse = document.getElementById("narratorPulse");
+            if (pulse) pulse.classList.add("hidden");
+        }
+
+        function narratePassage() {
+            const fullText = "Reading Passage: Restoring Ethiopia's Forests and Protecting Endemic Wildlife. " + PASSAGE_PARAGRAPHS.join(" ");
+            speakBritishFemale(fullText);
+        }
+
+        function narrateSingleParagraph(index) {
+            if (PASSAGE_PARAGRAPHS[index]) {
+                speakBritishFemale(PASSAGE_PARAGRAPHS[index]);
+            }
+        }
+
+        function narrateCurrentQuestion() {
+            const q = QUIZ_QUESTIONS[currentIndex];
+            if (!q) return;
+            const optsText = Object.entries(q.options)
+                .map(([letter, text]) => `Option ${letter}: ${text}.`)
+                .join(" ");
+            speakBritishFemale(`${q.section}. Question ${q.stem} ${optsText}`);
+        }
+
+        function narrateCurrentExplanation() {
+            const q = QUIZ_QUESTIONS[currentIndex];
+            if (!q) return;
+            speakBritishFemale(`The correct answer is Option ${q.correct}. ${q.explanationEn}`);
+        }
+
+        /* =====================================================================
+         * 4. START QUIZ & TIMER MANAGEMENT
+         * ===================================================================== */
+        function startQuiz(event) {
+            event.preventDefault();
+            const nameVal = document.getElementById("studentNameInput").value.trim();
+            const idVal = document.getElementById("studentIdInput").value.trim();
+            const errorBox = document.getElementById("formErrorBox");
+
+            if (!nameVal || !idVal) {
+                errorBox.classList.remove("hidden");
+                return;
+            }
+            errorBox.classList.add("hidden");
+
+            studentInfo = { name: nameVal, id: idVal };
+            currentIndex = 0;
+            userAnswers = {};
+            skippedQuestions = new Set();
+            examSubmitted = false;
+            remainingSeconds = totalSecondsAllowed;
+
+            // Update header badges
+            document.getElementById("headerStudentText").textContent = `${studentInfo.name} (${studentInfo.id})`;
+            document.getElementById("headerStudentBadge").classList.remove("hidden");
+            document.getElementById("headerStudentBadge").classList.add("md:flex");
+            document.getElementById("headerTimerBox").classList.remove("hidden");
+            document.getElementById("headerTimerBox").classList.add("flex");
+            document.getElementById("narratorBar").classList.remove("hidden");
+
+            showView("quizView");
+            renderQuestion();
+            startTimer();
+            showToast(`Welcome, ${studentInfo.name}! Examination started.`);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                updateTimerDisplay();
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    showToast("Time is up! Automatically submitting your examination.");
+                    finalizeQuizSubmission();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            document.getElementById("timerDisplay").textContent =
+                `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function formatTimeUsed(secondsUsed) {
+            const mins = Math.floor(secondsUsed / 60);
+            const secs = secondsUsed % 60;
+            return `${mins}m ${String(secs).padStart(2, "0")}s`;
+        }
+
+        /* =====================================================================
+         * 5. QUESTION RENDERING, INSTANT LOCKED FEEDBACK & NAVIGATION
+         * ===================================================================== */
+        function renderQuestion() {
+            const q = QUIZ_QUESTIONS[currentIndex];
+            const selected = userAnswers[q.id];
+            const isAnswered = Boolean(selected);
+
+            // Progress indicators
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById("progressLabel").textContent = `Question ${currentIndex + 1} of ${QUIZ_QUESTIONS.length}`;
+            document.getElementById("answeredCounterPill").textContent = `${answeredCount} / ${QUIZ_QUESTIONS.length} Answered`;
+            document.getElementById("progressBarFill").style.width = `${((currentIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+
+            // Section Badge styling
+            const badge = document.getElementById("questionSectionBadge");
+            badge.textContent = q.section;
+            if (q.sectionKey === "wh") {
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800";
+            } else if (q.sectionKey === "tf") {
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            } else {
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            }
+
+            // Lock status indicator
+            const lockStatus = document.getElementById("questionLockStatus");
+            if (isAnswered) {
+                lockStatus.classList.remove("hidden");
+            } else {
+                lockStatus.classList.add("hidden");
+            }
+
+            // Matching banner for Section III Vocabulary items
+            const matchingBanner = document.getElementById("matchingBanner");
+            if (q.type === "matching" && q.targetWord) {
+                matchingBanner.classList.remove("hidden");
+                document.getElementById("matchingTargetWord").textContent = q.targetWord;
+            } else {
+                matchingBanner.classList.add("hidden");
+            }
+
+            // Render Question Stem (highlight underlined vocabulary word if present)
+            const stemEl = document.getElementById("questionStem");
+            if (q.type === "matching" && q.targetWord) {
+                stemEl.innerHTML = q.stem.replace(
+                    q.targetWord,
+                    `<span class="underline decoration-2 decoration-emerald-600 text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-lg">${q.targetWord}</span>`
+                );
+            } else {
+                stemEl.textContent = q.stem;
+            }
+
+            // Render Clickable Option Buttons
+            const optionsContainer = document.getElementById("optionsContainer");
+            optionsContainer.innerHTML = "";
+
+            Object.entries(q.options).forEach(([letter, text]) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.disabled = isAnswered;
+
+                // Determine visual state for instant irreversible feedback
+                let containerClasses =
+                    "w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 group ";
+                let letterBadgeClasses =
+                    "w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition ";
+                let statusIconHtml = "";
+
+                if (!isAnswered) {
+                    containerClasses +=
+                        "border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 cursor-pointer active:scale-[0.99]";
+                    letterBadgeClasses +=
+                        "bg-slate-100 text-slate-700 group-hover:bg-emerald-600 group-hover:text-white";
+                } else {
+                    containerClasses += "cursor-not-allowed ";
+                    if (letter === q.correct) {
+                        // Always highlight the correct answer in emerald green
+                        containerClasses += "border-emerald-500 bg-emerald-50 shadow-sm";
+                        letterBadgeClasses += "bg-emerald-600 text-white";
+                        statusIconHtml = `<span class="ml-auto shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">✓ Correct</span>`;
+                    } else if (letter === selected && selected !== q.correct) {
+                        // Highlight student's wrong choice in rose red
+                        containerClasses += "border-rose-500 bg-rose-50 shadow-sm";
+                        letterBadgeClasses += "bg-rose-600 text-white";
+                        statusIconHtml = `<span class="ml-auto shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">✕ Your Choice</span>`;
+                    } else {
+                        // Dim non-selected wrong options
+                        containerClasses += "border-slate-200 bg-slate-50/70 opacity-60";
+                        letterBadgeClasses += "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                btn.className = containerClasses;
+                btn.onclick = () => selectAnswer(q.id, letter);
+
+                const matchPrefix = q.type === "matching"
+                    ? `<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Match Option ${letter}</span>`
+                    : "";
+
+                btn.innerHTML = `
+                    <span class="${letterBadgeClasses}">${letter}</span>
+                    <span class="flex-1 text-sm sm:text-base font-medium text-slate-800 leading-snug pt-0.5">
+                        ${matchPrefix}${text}
+                    </span>
+                    ${statusIconHtml}
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Render Instant Feedback & Bilingual Explanation Panel
+            const feedbackPanel = document.getElementById("feedbackPanel");
+            const verdictEl = document.getElementById("feedbackVerdict");
+            if (isAnswered) {
+                const isCorrect = selected === q.correct;
+                feedbackPanel.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-rose-50", "border-rose-300");
+                if (isCorrect) {
+                    feedbackPanel.classList.add("bg-emerald-50", "border-emerald-300");
+                    verdictEl.className = "flex items-center gap-2 font-extrabold text-base text-emerald-800";
+                    verdictEl.innerHTML = `
+                        <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm">✓</span>
+                        <span>Excellent! Option ${q.correct} is Correct.</span>
+                    `;
+                } else {
+                    feedbackPanel.classList.add("bg-rose-50", "border-rose-300");
+                    verdictEl.className = "flex items-center gap-2 font-extrabold text-base text-rose-800";
+                    verdictEl.innerHTML = `
+                        <span class="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm">✕</span>
+                        <span>Incorrect (You chose ${selected}). The correct answer is Option ${q.correct}.</span>
+                    `;
+                }
+                document.getElementById("explanationEn").textContent = q.explanationEn;
+                document.getElementById("explanationAm").textContent = q.explanationAm;
+            } else {
+                feedbackPanel.classList.add("hidden");
+            }
+
+            // Update Navigation Buttons
+            document.getElementById("backBtn").disabled = currentIndex === 0;
+            const nextSkipBtn = document.getElementById("nextSkipBtn");
+            const nextSkipLabel = document.getElementById("nextSkipBtnLabel");
+            if (currentIndex === QUIZ_QUESTIONS.length - 1) {
+                nextSkipBtn.classList.add("hidden");
+            } else {
+                nextSkipBtn.classList.remove("hidden");
+                nextSkipLabel.textContent = isAnswered ? "Next Question" : "Skip / Jump Next";
+            }
+
+            renderQuestionNavigator();
+
+            // Auto-read if toggle is enabled
+            if (document.getElementById("autoReadToggle").checked && !isAnswered) {
+                narrateCurrentQuestion();
+            }
+        }
+
+        function selectAnswer(questionId, chosenLetter) {
+            // Enforce irreversible answer lock
+            if (userAnswers[questionId]) return;
+
+            userAnswers[questionId] = chosenLetter;
+            skippedQuestions.delete(questionId);
+            renderQuestion();
+        }
+
+        function renderQuestionNavigator() {
+            const nav = document.getElementById("questionNavigator");
+            nav.innerHTML = "";
+
+            QUIZ_QUESTIONS.forEach((q, idx) => {
+                const pill = document.createElement("button");
+                pill.type = "button";
+                pill.textContent = q.id;
+                pill.onclick = () => {
+                    stopNarration();
+                    currentIndex = idx;
+                    renderQuestion();
+                };
+
+                const ans = userAnswers[q.id];
+                let classes = "w-8 h-8 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center ";
+
+                if (ans) {
+                    if (ans === q.correct) {
+                        classes += "bg-emerald-600 text-white";
+                    } else {
+                        classes += "bg-rose-600 text-white";
+                    }
+                } else if (skippedQuestions.has(q.id)) {
+                    classes += "bg-amber-100 text-amber-800 border border-amber-300";
+                } else {
+                    classes += "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+
+                if (idx === currentIndex) {
+                    classes += " ring-2 ring-offset-2 ring-indigo-600";
+                }
+
+                pill.className = classes;
+                nav.appendChild(pill);
+            });
+        }
+
+        function goBack() {
+            if (currentIndex > 0) {
+                stopNarration();
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function jumpNextOrSkip() {
+            const currentQ = QUIZ_QUESTIONS[currentIndex];
+            if (!userAnswers[currentQ.id]) {
+                skippedQuestions.add(currentQ.id);
+            }
+            if (currentIndex < QUIZ_QUESTIONS.length - 1) {
+                stopNarration();
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        /* =====================================================================
+         * 6. SUBMISSION, AUTO-GRADING & RESULTS GENERATION
+         * ===================================================================== */
+        function requestSubmitQuiz() {
+            const unansweredCount = QUIZ_QUESTIONS.length - Object.keys(userAnswers).length;
+            const modalMsg = document.getElementById("submitModalMessage");
+            if (unansweredCount > 0) {
+                modalMsg.textContent = `You still have ${unansweredCount} unanswered question(s). Unanswered items will be graded as 0. Would you like to submit now?`;
+            } else {
+                modalMsg.textContent = "You have answered all 16 questions. Ready to submit your examination for official grading?";
+            }
+            document.getElementById("submitModal").classList.remove("hidden");
+        }
+
+        function closeSubmitModal() {
+            document.getElementById("submitModal").classList.add("hidden");
+        }
+
+        function finalizeQuizSubmission() {
+            closeSubmitModal();
+            clearInterval(timerInterval);
+            stopNarration();
+            examSubmitted = true;
+
+            let totalCorrect = 0;
+            let sec1 = 0; // W/H (6)
+            let sec2 = 0; // True/False (5)
+            let sec3 = 0; // Vocab (5)
+
+            QUIZ_QUESTIONS.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    totalCorrect++;
+                    if (q.sectionKey === "wh") sec1++;
+                    else if (q.sectionKey === "tf") sec2++;
+                    else if (q.sectionKey === "vocab") sec3++;
+                }
+            });
+
+            const totalItems = QUIZ_QUESTIONS.length;
+            const percent = Math.round((totalCorrect / totalItems) * 100);
+            const timeUsedStr = formatTimeUsed(totalSecondsAllowed - remainingSeconds);
+            const timestamp = new Date().toLocaleString();
+
+            // Save attempt to Teacher Dashboard records
+            const record = {
+                name: studentInfo.name,
+                id: studentInfo.id,
+                score: totalCorrect,
+                total: totalItems,
+                percent,
+                sec1,
+                sec2,
+                sec3,
+                timeUsed: timeUsedStr,
+                submittedAt: timestamp,
+                answersSnapshot: { ...userAnswers }
+            };
+            teacherRecords.unshift(record);
+            updateTeacherDashboardUI();
+
+            // Populate Results View
+            document.getElementById("resultStudentHeading").textContent = `${studentInfo.name}`;
+            document.getElementById("resultStudentSub").textContent = `ID Number: ${studentInfo.id}  •  Time Used: ${timeUsedStr}  •  Submitted: ${timestamp}`;
+            document.getElementById("resultScoreFraction").textContent = `${totalCorrect} / ${totalItems}`;
+            document.getElementById("resultScorePercent").textContent = `${percent}%`;
+            document.getElementById("sec1Score").textContent = `${sec1} / 6`;
+            document.getElementById("sec2Score").textContent = `${sec2} / 5`;
+            document.getElementById("sec3Score").textContent = `${sec3} / 5`;
+
+            let perfMsg = "";
+            if (percent >= 85) {
+                perfMsg = "Outstanding performance! You have demonstrated excellent reading comprehension and Grade 8 vocabulary mastery.";
+            } else if (percent >= 65) {
+                perfMsg = "Good job! Review the bilingual explanations below to strengthen any missed items.";
+            } else if (percent >= 50) {
+                perfMsg = "Satisfactory pass. Study the English and Amharic explanations carefully to improve further.";
+            } else {
+                perfMsg = "Keep practicing! Carefully review the passage and each bilingual explanation below.";
+            }
+            document.getElementById("resultPerformanceMsg").textContent = perfMsg;
+
+            // Build Detailed Bilingual Review List
+            const reviewList = document.getElementById("detailedReviewList");
+            reviewList.innerHTML = "";
+            QUIZ_QUESTIONS.forEach(q => {
+                const chosen = userAnswers[q.id] || "Not Answered";
+                const isCorrect = chosen === q.correct;
+
+                const card = document.createElement("div");
+                card.className = `rounded-2xl border p-4 sm:p-5 ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"}`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${q.section}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+                            ${isCorrect ? "✓ Correct" : "✕ Incorrect"}
+                        </span>
+                    </div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base mb-2">${q.stem}</p>
+                    <div class="text-xs sm:text-sm space-y-1 mb-3">
+                        <p><span class="font-semibold text-slate-600">Your Answer:</span> <span class="font-bold ${isCorrect ? "text-emerald-700" : "text-rose-700"}">${chosen}${q.options[chosen] ? `. ${q.options[chosen]}` : ""}</span></p>
+                        <p><span class="font-semibold text-slate-600">Correct Answer:</span> <span class="font-bold text-emerald-700">${q.correct}. ${q.options[q.correct]}</span></p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200/70">
+                        <div class="bg-white rounded-xl p-3 border border-slate-200/70">
+                            <p class="text-[11px] font-bold uppercase text-indigo-700 mb-1">English Explanation</p>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${q.explanationEn}</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 border border-slate-200/70 font-ethiopic">
+                            <p class="text-[11px] font-bold uppercase text-emerald-700 mb-1">የአማርኛ ማብራሪያ</p>
+                            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${q.explanationAm}</p>
+                        </div>
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+
+            // Hide live quiz chrome and show results
+            document.getElementById("headerTimerBox").classList.add("hidden");
+            document.getElementById("narratorBar").classList.add("hidden");
+            showView("resultsView");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("Exam graded! You can now email your score to the teacher.");
+        }
+
+        /* =====================================================================
+         * 7. EMAIL SCORE TO TEACHER (mesayferedegn2@gmail.com) & CLIPBOARD
+         * ===================================================================== */
+        function buildEmailReportText(record) {
+            const lines = [
+                "ADDIS ABABA CITY ADMINISTRATION EDUCATION BUREAU",
+                "GRADE 8 ENGLISH REGIONAL EXAMINATION — SCORE REPORT",
+                "----------------------------------------------------",
+                `Student Full Name : ${record.name}`,
+                `Student ID Number : ${record.id}`,
+                `Final Score       : ${record.score} / ${record.total} (${record.percent}%)`,
+                `Section I (W/H)   : ${record.sec1} / 6`,
+                `Section II (T/F)  : ${record.sec2} / 5`,
+                `Section III (Voc) : ${record.sec3} / 5`,
+                `Time Used         : ${record.timeUsed}`,
+                `Submitted At      : ${record.submittedAt}`,
+                "----------------------------------------------------",
+                "Question-by-Question Responses:"
+            ];
+
+            QUIZ_QUESTIONS.forEach(q => {
+                const chosen = record.answersSnapshot[q.id] || "-";
+                const mark = chosen === q.correct ? "CORRECT" : "WRONG";
+                lines.push(`Q${q.id}: Student=${chosen} | Key=${q.correct} [${mark}]`);
+            });
+
+            return lines.join("\n");
+        }
+
+        function sendScoreViaEmail(recordIndex = 0) {
+            const record = teacherRecords[recordIndex];
+            if (!record) return;
+
+            const subject = `AAEB Grade 8 English Exam Score — ${record.name} (${record.id}) — ${record.score}/${record.total}`;
+            const body = buildEmailReportText(record);
+            const mailtoUrl = `mailto:${TEACHER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+            window.location.href = mailtoUrl;
+            showToast(`Opening email composer for ${TEACHER_EMAIL}...`);
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg);
+            } catch (e) {
+                showToast("Copy failed. Please try emailing directly.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyScoreReport() {
+            if (!teacherRecords.length) return;
+            const text = buildEmailReportText(teacherRecords[0]);
+            copyTextToClipboard(text, "Score report copied! You can paste it into any email.");
+        }
+
+        /* =====================================================================
+         * 8. TEACHER RESULTS DASHBOARD LOGIC
+         * ===================================================================== */
+        function updateTeacherDashboardUI() {
+            const count = teacherRecords.length;
+            document.getElementById("teacherCountBadge").textContent = count;
+            document.getElementById("kpiTotalStudents").textContent = count;
+
+            const emptyState = document.getElementById("teacherEmptyState");
+            const tableWrapper = document.getElementById("teacherTableWrapper");
+            const tbody = document.getElementById("teacherTableBody");
+
+            if (count === 0) {
+                emptyState.classList.remove("hidden");
+                tableWrapper.classList.add("hidden");
+                document.getElementById("kpiAvgScore").textContent = "0%";
+                document.getElementById("kpiHighScore").textContent = "0 / 16";
+                document.getElementById("kpiPassRate").textContent = "0%";
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            tableWrapper.classList.remove("hidden");
+
+            const avgPct = Math.round(teacherRecords.reduce((acc, r) => acc + r.percent, 0) / count);
+            const highest = Math.max(...teacherRecords.map(r => r.score));
+            const passCount = teacherRecords.filter(r => r.percent >= 50).length;
+            const passRate = Math.round((passCount / count) * 100);
+
+            document.getElementById("kpiAvgScore").textContent = `${avgPct}%`;
+            document.getElementById("kpiHighScore").textContent = `${highest} / 16`;
+            document.getElementById("kpiPassRate").textContent = `${passRate}%`;
+
+            tbody.innerHTML = "";
+            teacherRecords.forEach((rec, idx) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                const scoreBadgeColor = rec.percent >= 50
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-rose-100 text-rose-800";
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-900">${rec.name}</td>
+                    <td class="py-3.5 px-4 font-mono text-xs text-slate-700">${rec.id}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${scoreBadgeColor}">
+                            ${rec.score}/${rec.total} (${rec.percent}%)
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs font-medium text-slate-600">
+                        ${rec.sec1}/6 &middot; ${rec.sec2}/5 &middot; ${rec.sec3}/5
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600">${rec.timeUsed}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${rec.submittedAt}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button
+                            type="button"
+                            onclick="sendScoreViaEmail(${idx})"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer"
+                        >
+                            Email
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function copyTeacherCsvReport() {
+            if (!teacherRecords.length) {
+                showToast("No student records available to export yet.");
+                return;
+            }
+            const header = "Full Name,ID Number,Score,Total,Percentage,W/H (6),True/False (5),Vocabulary (5),Time Used,Submitted At";
+            const rows = teacherRecords.map(r =>
+                `"${r.name}","${r.id}",${r.score},${r.total},${r.percent}%,${r.sec1},${r.sec2},${r.sec3},"${r.timeUsed}","${r.submittedAt}"`
+            );
+            copyTextToClipboard([header, ...rows].join("\n"), "CSV class summary copied to clipboard!");
+        }
+
+        /* =====================================================================
+         * 9. VIEW SWITCHING & UI UTILITIES
+         * ===================================================================== */
+        function showView(viewId) {
+            ["welcomeView", "quizView", "resultsView", "teacherDashboardView"].forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(viewId).classList.remove("hidden");
+
+            if (viewId !== "teacherDashboardView") {
+                previousViewBeforeTeacher = viewId;
+                isTeacherViewOpen = false;
+                document.getElementById("teacherDashToggleText").textContent = "Teacher Dashboard";
+            } else {
+                isTeacherViewOpen = true;
+                document.getElementById("teacherDashToggleText").textContent = "Back to Exam";
+            }
+        }
+
+        function toggleTeacherDashboard() {
+            stopNarration();
+            if (isTeacherViewOpen) {
+                showView(previousViewBeforeTeacher);
+            } else {
+                updateTeacherDashboardUI();
+                showView("teacherDashboardView");
+            }
+        }
+
+        function resetForNewStudent() {
+            stopNarration();
+            clearInterval(timerInterval);
+            document.getElementById("studentNameInput").value = "";
+            document.getElementById("studentIdInput").value = "";
+            document.getElementById("headerStudentBadge").classList.add("hidden");
+            document.getElementById("headerTimerBox").classList.add("hidden");
+            document.getElementById("narratorBar").classList.add("hidden");
+            showView("welcomeView");
+        }
+
+        function adjustPassageFont(delta) {
+            const sizes = ["text-xs", "text-sm", "text-base", "text-lg"];
+            const container = document.getElementById("passageContent");
+            container.classList.remove(...sizes);
+            passageFontSizeLevel = Math.max(0, Math.min(sizes.length - 1, passageFontSizeLevel + delta));
+            container.classList.add(sizes[passageFontSizeLevel]);
+        }
+
+        function toggleMobilePassage() {
+            const col = document.getElementById("passageColumn");
+            const label = document.getElementById("mobilePassageBtnText");
+            mobilePassageVisible = !mobilePassageVisible;
+            if (mobilePassageVisible) {
+                col.classList.remove("hidden");
+                label.textContent = "Hide Reading Passage";
+            } else {
+                col.classList.add("hidden");
+                label.textContent = "Show Reading Passage";
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            const banner = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = message;
+            banner.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add("hidden");
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
